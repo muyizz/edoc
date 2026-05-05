@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>OO Test</title></head>
+<body>
+<h3>Test: <span id="status">Click a button</span></h3>
+<button onclick="testXlsx()">Test XLSX (cell)</button>
+<button onclick="testDocx()">Test DOCX (word)</button>
+<button onclick="testXlsxAsWord()">Test XLSX as WORD</button>
+<div id="editor" style="width:100%;height:80vh"></div>
+<script>
+const xlsxId = '52fffa492ee98bbc1aa8a4541ba1bc54';
+const docxId = 'f0a8bdac52a13f9e25a1c68d23f65375';
+let inst = null;
+
+function openDoc(fileId, ext, docType) {
+  // Destroy old
+  if (inst) { try { inst.destroyEditor() } catch(e){} }
+  document.getElementById('editor').innerHTML = '';
+  document.getElementById('status').textContent = 'Loading '+docType+'...';
+
+  const config = {
+    document: { fileType: ext.replace('.',''), key: fileId+'-'+Date.now(), title: 'test'+ext,
+      url: 'http://host.docker.internal:8090/api/office/document/'+fileId+ext },
+    documentType: docType,
+    editorConfig: { mode:'edit', callbackUrl:'http://host.docker.internal:8090/api/office/callback/'+fileId,
+      lang:'zh-CN', user:{id:'t',name:'T'} },
+    height:'100%', width:'100%'
+  };
+
+  if (typeof DocsAPI === 'undefined') {
+    // First load
+    const s = document.createElement('script');
+    s.src = 'http://localhost:8088/web-apps/apps/api/documents/api.js';
+    s.onload = function() {
+      document.getElementById('status').textContent = 'Script OK, creating editor...';
+      doCreate(config, docType);
+    };
+    s.onerror = function() { document.getElementById('status').textContent = 'Script FAIL'; };
+    document.head.appendChild(s);
+  } else {
+    doCreate(config, docType);
+  }
+}
+
+function doCreate(config, docType) {
+  try {
+    inst = new DocsAPI.DocEditor('editor', config);
+    document.getElementById('status').textContent = 'Editor created (type='+docType+')';
+  } catch(e) {
+    document.getElementById('status').textContent = 'Error: '+e.message;
+  }
+}
+
+function testXlsx() { openDoc(xlsxId, '.xlsx', 'cell'); }
+function testDocx() { openDoc(docxId, '.docx', 'word'); }
+function testXlsxAsWord() { openDoc(xlsxId, '.xlsx', 'word'); }
+</script>
+</body></html>

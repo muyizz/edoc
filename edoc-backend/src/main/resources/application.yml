@@ -1,0 +1,47 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: edoc-backend
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/edoc
+    username: postgres
+    password: 123456789
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 120MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    map-underscore-to-camel-case: true
+
+edoc:
+  jwt:
+    secret: edoc-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
+    expiration: 86400000  # 24小时
+  storage:
+    base-path: ./data/edoc
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+logging:
+  level:
+    com.edoc: debug
